@@ -37,6 +37,9 @@ docker compose exec php php bin/console --env=test doctrine:migrations:migrate -
 
 docker compose exec php php bin/phpunit
 ```
+Les mêmes vérifications tournent sur GitHub Actions à chaque pull request et sur `main`
+([.github/workflows/ci.yml](.github/workflows/ci.yml)) : `composer validate` et `audit`, `lint:container`,
+`lint:twig`, `lint:yaml`, schéma Doctrine, PHPUnit, et construction des images de production.
 
 ## Production
 ```bash

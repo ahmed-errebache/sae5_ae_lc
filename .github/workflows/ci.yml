@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Vérifications et tests (PHP 8.5, PostgreSQL 16)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      APP_ENV: test
+      # En environnement test, Doctrine ajoute le suffixe _test : base « cocagne_test »
+      DATABASE_URL: postgresql://cocagne:cocagne@127.0.0.1:5432/cocagne?serverVersion=16&charset=utf8
+    services:
+      database:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: cocagne
+          POSTGRES_USER: cocagne
+          POSTGRES_PASSWORD: cocagne
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cocagne -d cocagne"
+          --health-interval 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: intl, pdo_pgsql
+          tools: composer:v2
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('app/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Valider composer.json
+        run: composer validate --strict
+
+      - name: Installer les dépendances
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Chercher les failles connues des dépendances
+        run: composer audit
+
+      - name: Vérifier le conteneur de services
+        run: php bin/console lint:container
+
+      - name: Vérifier les templates Twig
+        run: php bin/console lint:twig templates
+
+      - name: Vérifier les fichiers YAML
+        run: php bin/console lint:yaml config --parse-tags
+
+      - name: Préparer la base de test
+        run: |
+          php bin/console doctrine:database:create --if-not-exists
+          php bin/console doctrine:migrations:migrate --no-interaction
+
+      - name: Vérifier le schéma Doctrine
+        run: php bin/console doctrine:schema:validate
+
+      - name: Lancer PHPUnit
+        run: php bin/phpunit
+
+  docker:
+    name: Construction des images de production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Construire l'image php de prod
+        run: docker build --target prod -t cocagne-php:ci .
+
+      - name: Construire l'image nginx de prod
+        run: docker build --target nginx -t cocagne-nginx:ci .
