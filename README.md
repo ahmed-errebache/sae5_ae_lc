@@ -10,9 +10,9 @@ cp .env.example .env          # puis changer les mots de passe
 docker compose up -d --build
 docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
 ```
-Au premier démarrage, le conteneur `php` installe les dépendances (`composer install`, qui lance aussi
-`importmap:install`) : l'application répond au bout d'une à deux minutes. Suivre l'avancement avec
-`docker compose logs -f php`.
+À chaque démarrage, le service `composer` installe les dépendances (`composer install`, qui lance aussi
+`importmap:install`) puis s'arrête ; `php` démarre ensuite. La première fois, comptez une à deux minutes.
+Suivre l'avancement avec `docker compose logs -f composer`.
 
 - Application : http://localhost:8080
 - Adminer (dev seulement) : http://localhost:8080/adminer/ (serveur `database`, identifiants du fichier `.env`)
@@ -21,7 +21,7 @@ Le port publié se change dans `.env` (`HTTP_PORT`), puis `docker compose up -d`
 
 ## Commandes utiles
 ```bash
-docker compose exec php composer install                        # réinstaller les dépendances PHP et JS
+docker compose run --rm composer                                # réinstaller les dépendances PHP et JS
 docker compose exec php php bin/console importmap:install       # réinstaller seulement les dépendances JS
 docker compose exec php php bin/console make:entity
 docker compose exec php php bin/console make:migration

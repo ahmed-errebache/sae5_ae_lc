@@ -1,6 +1,20 @@
 services:
+  # Oneshot : installe les dépendances PHP et JS (composer install, qui lance importmap:install) puis s'arrête.
+  composer:
+    build: { context: ., target: dev }
+    command: ["composer", "install", "--prefer-dist", "--no-progress", "--no-interaction"]
+    environment:
+      APP_ENV: dev
+    volumes:
+      - ./app:/var/www/app
+      - app_var:/var/www/app/var
+    networks: [frontend]
+    restart: "no"
+
   php:
     build: { target: dev }
+    depends_on:
+      composer: { condition: service_completed_successfully }
     environment:
       APP_ENV: dev
     volumes:
