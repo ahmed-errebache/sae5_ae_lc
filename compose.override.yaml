@@ -11,12 +11,15 @@ services:
     networks: [backend, frontend]
 
   nginx:
-    volumes: [./app/public:/var/www/app/public:ro]
+    volumes:
+      - ./app/public:/var/www/app/public:ro
+      - ./docker/nginx/adminer.conf:/etc/nginx/extra/adminer.conf:ro
+    depends_on: [adminer]
 
   adminer:
     image: adminer:4
-    ports: ["${ADMINER_PORT:-8081}:8080"]
-    networks: [frontend, backend]
+    # Pas de port publié : Adminer est servi par nginx sur /adminer/
+    networks: [backend]
 
 volumes:
   app_var:

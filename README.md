@@ -15,9 +15,9 @@ Au premier démarrage, le conteneur `php` installe les dépendances (`composer i
 `docker compose logs -f php`.
 
 - Application : http://localhost:8080
-- Adminer : http://localhost:8081 (serveur `database`, identifiants du fichier `.env`)
+- Adminer (dev seulement) : http://localhost:8080/adminer/ (serveur `database`, identifiants du fichier `.env`)
 
-Les ports publiés se changent dans `.env` (`HTTP_PORT`, `ADMINER_PORT`), puis `docker compose up -d`.
+Le port publié se change dans `.env` (`HTTP_PORT`), puis `docker compose up -d`.
 
 ## Commandes utiles
 ```bash
