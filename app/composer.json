@@ -1,23 +1,25 @@
 {
+    "name": "charpentier-errebache/reseau-cocagne",
+    "description": "Gestion des abonnements de paniers du Réseau Cocagne (SAÉ 5, BUT3 Informatique)",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.5",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "doctrine/doctrine-bundle": "^2.19",
+        "doctrine/doctrine-bundle": "^2.19.4",
         "doctrine/doctrine-migrations-bundle": "^3.7",
-        "doctrine/orm": "^3.7",
+        "doctrine/orm": "^3.8",
         "symfony/asset-mapper": "7.4.*",
         "symfony/console": "7.4.*",
         "symfony/dotenv": "7.4.*",
-        "symfony/flex": "^2",
+        "symfony/flex": "^2.12",
         "symfony/framework-bundle": "7.4.*",
         "symfony/runtime": "7.4.*",
         "symfony/twig-bundle": "7.4.*",
-        "symfony/ux-live-component": "*",
+        "symfony/ux-live-component": "^2.36.4",
         "symfony/yaml": "7.4.*"
     },
     "config": {
@@ -27,6 +29,9 @@
             "symfony/runtime": true
         },
         "bump-after-update": true,
+        "platform": {
+            "php": "8.5.0"
+        },
         "sort-packages": true
     },
     "autoload": {
@@ -73,6 +78,6 @@
         }
     },
     "require-dev": {
-        "symfony/maker-bundle": "*"
+        "symfony/maker-bundle": "^1.68"
     }
 }
