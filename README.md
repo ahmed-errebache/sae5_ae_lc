@@ -29,6 +29,15 @@ docker compose exec php php bin/console doctrine:migrations:migrate
 docker compose down                                             # arrêter (ajouter -v pour effacer la base)
 ```
 
+## Tests
+```bash
+# une seule fois : base de test (cocagne_test)
+docker compose exec php php bin/console --env=test doctrine:database:create --if-not-exists
+docker compose exec php php bin/console --env=test doctrine:migrations:migrate --no-interaction
+
+docker compose exec php php bin/phpunit
+```
+
 ## Production
 ```bash
 docker compose -f compose.yaml up -d --build
