@@ -42,3 +42,6 @@ docker compose exec php php bin/phpunit
 ```bash
 docker compose -f compose.yaml up -d --build
 ```
+Seul `compose.yaml` est lu (pas d'Adminer ni de service `composer`). Les images `charpentier_errebache/php:prod`
+et `charpentier_errebache/nginx:prod` contiennent le code, les dépendances et les assets compilés ; les migrations
+sont appliquées au démarrage du conteneur `php`. Les images de dev s'appellent `charpentier_errebache/php:dev`.

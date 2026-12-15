@@ -4,3 +4,7 @@
 **/var
 app/.env.local
 *.md
+app/assets/vendor
+app/public/assets
+app/public/bundles
+app/.phpunit.cache

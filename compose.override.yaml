@@ -1,6 +1,7 @@
 services:
   # Oneshot : installe les dépendances PHP et JS (composer install, qui lance importmap:install) puis s'arrête.
   composer:
+    image: charpentier_errebache/php:dev
     build: { context: ., target: dev }
     command: ["composer", "install", "--prefer-dist", "--no-progress", "--no-interaction"]
     environment:
@@ -12,6 +13,7 @@ services:
     restart: "no"
 
   php:
+    image: charpentier_errebache/php:dev
     build: { target: dev }
     depends_on:
       composer: { condition: service_completed_successfully }
@@ -24,8 +26,12 @@ services:
     # En dev, php doit sortir sur Internet (composer). En prod il reste sur le réseau interne.
     networks: [backend, frontend]
 
+  # En dev, nginx officiel avec la configuration et public/ montés : pas besoin de construire l'image de prod
   nginx:
+    image: nginx:1.27-alpine
+    build: !reset null
     volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./app/public:/var/www/app/public:ro
       - ./docker/nginx/adminer.conf:/etc/nginx/extra/adminer.conf:ro
     depends_on: [adminer]
