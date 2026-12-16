@@ -16,6 +16,7 @@ Suivre l'avancement avec `docker compose logs -f composer`.
 
 - Application : http://localhost:8080
 - Adminer (dev seulement) : http://localhost:8080/adminer/ (serveur `database`, identifiants du fichier `.env`)
+- Profiler Symfony (dev seulement) : barre de débogage en bas des pages, détail sur http://localhost:8080/_profiler/
 
 Le port publié se change dans `.env` (`HTTP_PORT`), puis `docker compose up -d`.
 
