@@ -2,7 +2,7 @@
     "name": "charpentier-errebache/reseau-cocagne",
     "description": "Gestion des abonnements de paniers du Réseau Cocagne (SAÉ 5, BUT3 Informatique)",
     "type": "project",
-    "license": "proprietary",
+    "license": "AGPL-3.0-or-later",
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
@@ -81,6 +81,8 @@
         "phpunit/phpunit": "^13.5.4",
         "symfony/browser-kit": "7.4.*",
         "symfony/css-selector": "7.4.*",
-        "symfony/maker-bundle": "^1.68"
+        "symfony/debug-bundle": "7.4.*",
+        "symfony/maker-bundle": "^1.68",
+        "symfony/web-profiler-bundle": "7.4.*"
     }
 }

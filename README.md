@@ -16,6 +16,7 @@ Suivre l'avancement avec `docker compose logs -f composer`.
 
 - Application : http://localhost:8080
 - Adminer (dev seulement) : http://localhost:8080/adminer/ (serveur `database`, identifiants du fichier `.env`)
+- Profiler Symfony (dev seulement) : barre de débogage en bas des pages, détail sur http://localhost:8080/_profiler/
 
 Le port publié se change dans `.env` (`HTTP_PORT`), puis `docker compose up -d`.
 
@@ -54,3 +55,9 @@ Pour construire la production en local plutôt que la télécharger : `docker co
 Seul `compose.yaml` est lu (pas d'Adminer ni de service `composer`). Les images contiennent le code, les dépendances
 et les assets compilés ; les migrations sont appliquées au démarrage du conteneur `php`. `IMAGE_TAG` dans `.env`
 choisit une version précise (`sha-xxxxxxx`). En dev, l'image PHP s'appelle `charpentier_errebache/php:dev`.
+
+## Contribuer
+Branches, commits et pull requests : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+[GNU AGPL-3.0-or-later](LICENSE) : toute version modifiée mise à disposition, y compris en ligne, doit partager son code source.
