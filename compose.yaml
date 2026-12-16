@@ -2,6 +2,7 @@ name: charpentier_errebache
 
 services:
   php:
+    image: charpentier_errebache/php:prod
     build: { context: ., target: prod }
     environment:
       APP_ENV: prod
@@ -12,8 +13,9 @@ services:
     networks: [backend]
 
   nginx:
+    image: charpentier_errebache/nginx:prod
     build: { context: ., target: nginx }
-    ports: ["8080:80"]
+    ports: ["${HTTP_PORT:-8080}:80"]
     depends_on: [php]
     networks: [frontend, backend]
 

@@ -2,29 +2,49 @@
 Binôme : Lucas Charpentier, Ahmed Errebache — BUT3 Informatique, IUT de Saint-Dié
 
 ## Stack
-Symfony 7.4 · PHP 8.3-FPM · PostgreSQL 16 · nginx 1.27 · Docker Compose
-
-## Lancer le projet (dev)
+Symfony 7.4 · PHP 8.5-FPM · PostgreSQL 16 · nginx 1.27 · Docker Compose
 
 ## Lancer le projet (dev)
 ```bash
 cp .env.example .env          # puis changer les mots de passe
 docker compose up -d --build
-docker compose exec php composer install                    # vendor/ n'est pas versionné
-importmap:install
-
+docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
 ```
+À chaque démarrage, le service `composer` installe les dépendances (`composer install`, qui lance aussi
+`importmap:install`) puis s'arrête ; `php` démarre ensuite. La première fois, comptez une à deux minutes.
+Suivre l'avancement avec `docker compose logs -f composer`.
+
 - Application : http://localhost:8080
-- Adminer : http://localhost:8081 (serveur `database`)
+- Adminer (dev seulement) : http://localhost:8080/adminer/ (serveur `database`, identifiants du fichier `.env`)
+
+Le port publié se change dans `.env` (`HTTP_PORT`), puis `docker compose up -d`.
 
 ## Commandes utiles
 ```bash
+docker compose run --rm composer                                # réinstaller les dépendances PHP et JS
+docker compose exec php php bin/console importmap:install       # réinstaller seulement les dépendances JS
 docker compose exec php php bin/console make:entity
 docker compose exec php php bin/console make:migration
 docker compose exec php php bin/console doctrine:migrations:migrate
+docker compose down                                             # arrêter (ajouter -v pour effacer la base)
 ```
+
+## Tests
+```bash
+# une seule fois : base de test (cocagne_test)
+docker compose exec php php bin/console --env=test doctrine:database:create --if-not-exists
+docker compose exec php php bin/console --env=test doctrine:migrations:migrate --no-interaction
+
+docker compose exec php php bin/phpunit
+```
+Les mêmes vérifications tournent sur GitHub Actions à chaque pull request et sur `main`
+([.github/workflows/ci.yml](.github/workflows/ci.yml)) : `composer validate` et `audit`, `lint:container`,
+`lint:twig`, `lint:yaml`, schéma Doctrine, PHPUnit, et construction des images de production.
 
 ## Production
 ```bash
 docker compose -f compose.yaml up -d --build
 ```
+Seul `compose.yaml` est lu (pas d'Adminer ni de service `composer`). Les images `charpentier_errebache/php:prod`
+et `charpentier_errebache/nginx:prod` contiennent le code, les dépendances et les assets compilés ; les migrations
+sont appliquées au démarrage du conteneur `php`. Les images de dev s'appellent `charpentier_errebache/php:dev`.
