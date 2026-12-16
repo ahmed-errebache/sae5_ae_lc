@@ -42,9 +42,15 @@ Les mêmes vérifications tournent sur GitHub Actions à chaque pull request et 
 `lint:twig`, `lint:yaml`, schéma Doctrine, PHPUnit, et construction des images de production.
 
 ## Production
+Les images de production sont construites et publiées par la CI à chaque push sur `main`, sur GitHub Container Registry :
+`ghcr.io/ahmed-errebache/sae5_ae_lc/php` et `ghcr.io/ahmed-errebache/sae5_ae_lc/nginx` (étiquettes `latest` et `sha-…`).
+Il suffit de `compose.yaml` et d'un `.env` (copié de `.env.example`) :
 ```bash
-docker compose -f compose.yaml up -d --build
+docker compose -f compose.yaml pull
+docker compose -f compose.yaml up -d
 ```
-Seul `compose.yaml` est lu (pas d'Adminer ni de service `composer`). Les images `charpentier_errebache/php:prod`
-et `charpentier_errebache/nginx:prod` contiennent le code, les dépendances et les assets compilés ; les migrations
-sont appliquées au démarrage du conteneur `php`. Les images de dev s'appellent `charpentier_errebache/php:dev`.
+Pour construire la production en local plutôt que la télécharger : `docker compose -f compose.yaml up -d --build`.
+
+Seul `compose.yaml` est lu (pas d'Adminer ni de service `composer`). Les images contiennent le code, les dépendances
+et les assets compilés ; les migrations sont appliquées au démarrage du conteneur `php`. `IMAGE_TAG` dans `.env`
+choisit une version précise (`sha-xxxxxxx`). En dev, l'image PHP s'appelle `charpentier_errebache/php:dev`.
