@@ -54,3 +54,9 @@ Pour construire la production en local plutôt que la télécharger : `docker co
 Seul `compose.yaml` est lu (pas d'Adminer ni de service `composer`). Les images contiennent le code, les dépendances
 et les assets compilés ; les migrations sont appliquées au démarrage du conteneur `php`. `IMAGE_TAG` dans `.env`
 choisit une version précise (`sha-xxxxxxx`). En dev, l'image PHP s'appelle `charpentier_errebache/php:dev`.
+
+## Contribuer
+Branches, commits et pull requests : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+[GNU AGPL-3.0-or-later](LICENSE) : toute version modifiée mise à disposition, y compris en ligne, doit partager son code source.

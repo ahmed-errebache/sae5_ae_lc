@@ -2,7 +2,7 @@
     "name": "charpentier-errebache/reseau-cocagne",
     "description": "Gestion des abonnements de paniers du Réseau Cocagne (SAÉ 5, BUT3 Informatique)",
     "type": "project",
-    "license": "proprietary",
+    "license": "AGPL-3.0-or-later",
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
