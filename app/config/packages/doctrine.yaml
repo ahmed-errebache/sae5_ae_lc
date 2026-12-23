@@ -1,21 +1,35 @@
+# Doctrine : fait le lien entre les entités PHP (src/Entity) et les tables de la base
 doctrine:
+
+    # Connexion à la base
     dbal:
         url: '%env(resolve:DATABASE_URL)%'
 
-        # IMPORTANT: You MUST configure your server version,
-        # either here or in the DATABASE_URL env var (see .env file)
-        #server_version: '16'
-
+        # En dev, le profiler indique quel code a lancé chaque requête
         profiling_collect_backtrace: '%kernel.debug%'
+
+        # Permet de placer une transaction dans une autre
         use_savepoints: true
+
+    # Correspondance entre les classes et les tables
     orm:
+        # Chargement différé : le client d'une commande, par exemple, n'est lu dans la base
+        # que si le code s'en sert
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true
+
+        # Contrôles sur la déclaration des entités
         report_fields_where_declared: true
         validate_xml_mapping: true
+
+        # Nom des tables et des colonnes : PointDepot devient point_depot
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+
+        # Les identifiants sont numérotés par PostgreSQL
         identity_generation_preferences:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
+
+        # Où trouver les entités
         auto_mapping: true
         mappings:
             App:
@@ -24,15 +38,20 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
+
+        # Une adresse comme /depot/{id} retrouve une entité par son identifiant,
+        # jamais par un autre champ
         controller_resolver:
             auto_mapping: false
 
+# Les tests utilisent une autre base, dont le nom se termine par _test (cocagne_test)
 when@test:
     doctrine:
         dbal:
-            # "TEST_TOKEN" is typically set by ParaTest
+            # TEST_TOKEN n'existe que si les tests sont lancés en parallèle (pas notre cas)
             dbname_suffix: '_test%env(default::TEST_TOKEN)%'
 
+# En production, Doctrine garde en cache ce qui ne change pas entre deux versions
 when@prod:
     doctrine:
         orm:

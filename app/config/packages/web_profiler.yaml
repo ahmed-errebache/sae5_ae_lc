@@ -1,3 +1,4 @@
+# Profiler : la barre de débogage en bas des pages, en dev seulement
 when@dev:
     web_profiler:
         toolbar: true
@@ -6,6 +7,7 @@ when@dev:
         profiler:
             collect_serializer_data: true
 
+# Pendant les tests, il n'enregistre rien, sauf si un test le demande
 when@test:
     framework:
         profiler:

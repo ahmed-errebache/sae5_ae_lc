@@ -1,5 +1,6 @@
+# Composants Twig : une classe PHP de src/Twig/Components et son template du même nom,
+# dans templates/components
 twig_component:
     anonymous_template_directory: 'components/'
     defaults:
-        # Namespace & directory for components
         App\Twig\Components\: 'components/'

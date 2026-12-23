@@ -1,13 +1,12 @@
-# see https://symfony.com/doc/current/reference/configuration/framework.html
+# Réglages généraux de Symfony
 framework:
+    # Clé qui sert à signer des données, pour détecter si elles ont été modifiées
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
+    # Une session n'est créée que si une page s'en sert
     session: true
 
-    #esi: true
-    #fragments: true
-
+# Pendant les tests : outils de test activés et sessions simulées
 when@test:
     framework:
         test: true

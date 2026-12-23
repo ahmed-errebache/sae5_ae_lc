@@ -1,10 +1,13 @@
+# AssetMapper : met le CSS et le JavaScript de assets/ à disposition du navigateur
 framework:
     asset_mapper:
-        # The paths to make available to the asset mapper.
         paths:
             - assets/
+
+        # Un fichier JavaScript introuvable provoque une erreur, pour la voir tout de suite…
         missing_import_mode: strict
 
+# … sauf en production, où elle est seulement notée dans les journaux
 when@prod:
     framework:
         asset_mapper:

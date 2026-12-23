@@ -1,3 +1,5 @@
+# Permet à Symfony de connaître le type des propriétés d'après le constructeur d'une classe.
+# Réglage demandé par Symfony : sans lui, un avertissement apparaît.
 framework:
     property_info:
         with_constructor_extractor: true
