@@ -7,6 +7,9 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * Recherches dans la table type_panier.
+ * find(), findAll(), findBy() et findOneBy() existent déjà ; les autres s'ajoutent ici.
+ *
  * @extends ServiceEntityRepository<TypePanier>
  */
 class TypePanierRepository extends ServiceEntityRepository

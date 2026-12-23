@@ -6,6 +6,9 @@ use App\Repository\PointDepotRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Lieu où les clients viennent chercher leur panier.
+ */
 #[ORM\Entity(repositoryClass: PointDepotRepository::class)]
 class PointDepot
 {
@@ -20,17 +23,23 @@ class PointDepot
     #[ORM\Column(length: 255)]
     private ?string $adresse = null;
 
+    /** Ouvert à tous (public), réservé à certaines personnes ou professionnel */
     #[ORM\Column(length: 20)]
     private ?string $categorie = null;
 
+    /** Nombre maximum de paniers que le lieu peut recevoir */
     #[ORM\Column]
     private ?int $capaciteMax = null;
 
+    /** Liste des jours où le jardin livre ce lieu */
     #[ORM\Column(type: Types::JSON)]
     private ?array $joursLivraison = null;
 
+    /** Jours et heures où les clients peuvent retirer leur panier (texte libre, facultatif) */
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $creneauxRecuperation = null;
+
+    // Lecture (get) et modification (set) des propriétés, générées par make:entity
 
     public function getId(): ?int
     {

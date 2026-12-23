@@ -6,6 +6,9 @@ use App\Repository\TypePanierRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Modèle de panier proposé par le jardin, par exemple un petit ou un grand panier.
+ */
 #[ORM\Entity(repositoryClass: TypePanierRepository::class)]
 class TypePanier
 {
@@ -17,11 +20,15 @@ class TypePanier
     #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
+    /** Valeur en euros que le contenu du panier doit atteindre */
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $valeurCible = null;
 
+    /** Faux si ce panier n'est plus proposé */
     #[ORM\Column]
     private ?bool $actif = null;
+
+    // Lecture (get) et modification (set) des propriétés, générées par make:entity
 
     public function getId(): ?int
     {

@@ -1,8 +1,11 @@
+{# Page « Commander un panier » (CommandeController). #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Commander un panier{% endblock %}
 
 {% block body %}
     <h1>Commander un panier</h1>
+
+    {# Le formulaire est un Live Component : voir src/Twig/Components/CommandeForm.php #}
     {{ component('CommandeForm') }}
 {% endblock %}

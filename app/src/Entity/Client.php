@@ -5,6 +5,11 @@ namespace App\Entity;
 use App\Repository\ClientRepository;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Personne qui achète des paniers.
+ *
+ * À ne pas confondre avec un adhérent, qui est membre de l'association.
+ */
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
 class Client
 {
@@ -21,6 +26,8 @@ class Client
 
     #[ORM\Column(length: 180)]
     private ?string $email = null;
+
+    // Lecture (get) et modification (set) des propriétés, générées par make:entity
 
     public function getId(): ?int
     {

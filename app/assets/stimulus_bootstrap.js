@@ -1,5 +1,6 @@
+// Démarre Stimulus, qui relie le HTML au JavaScript.
+// Un élément avec data-controller="carte" utilise le fichier controllers/carte_controller.js.
+
 import { startStimulusApp } from '@symfony/stimulus-bundle';
 
-const app = startStimulusApp();
-// register any custom, 3rd party controllers here
-// app.register('some_controller_name', SomeImportedController);
+startStimulusApp();

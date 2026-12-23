@@ -1,20 +1,32 @@
+{#
+    Structure commune à toutes les pages : en-tête, menu et pied de page.
+    Une page la reprend avec « extends », puis remplit les blocs « title » et « body ».
+#}
 <!DOCTYPE html>
 <html lang="fr">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+
         <title>{% block title %}Jardins de Cocagne{% endblock %} · Gestion commerciale</title>
+
+        {# Icône de l'onglet : l'émoji carotte, dessiné directement ici #}
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🥕</text></svg>">
+
         {% block stylesheets %}
         {% endblock %}
 
+        {# Charge assets/app.js, qui charge lui-même le CSS et le reste du JavaScript #}
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
+
     <body>
         <header class="site-header">
             <a class="site-logo" href="{{ path('app_accueil') }}">Jardins de Cocagne</a>
+
+            {# aria-current signale la page ouverte : aux lecteurs d'écran, et au CSS qui la met en valeur #}
             <nav class="site-nav" aria-label="Navigation principale">
                 <a href="{{ path('app_accueil') }}" {% if app.current_route == 'app_accueil' %}aria-current="page"{% endif %}>Accueil</a>
                 <a href="{{ path('app_commande') }}" {% if app.current_route == 'app_commande' %}aria-current="page"{% endif %}>Commander</a>

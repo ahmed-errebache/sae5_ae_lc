@@ -6,6 +6,9 @@ use App\Repository\CommandeRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Commande d'un client : un abonnement, retiré dans un point de dépôt à partir d'une date.
+ */
 #[ORM\Entity(repositoryClass: CommandeRepository::class)]
 class Commande
 {
@@ -14,23 +17,30 @@ class Commande
     #[ORM\Column]
     private ?int $id = null;
 
+    /** Le client qui commande */
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?Client $client = null;
 
+    /** L'abonnement choisi */
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?Abonnement $abonnement = null;
 
+    /** Le lieu où le client retire ses paniers */
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?PointDepot $pointDepot = null;
 
+    /** Date du début de l'abonnement */
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     private ?\DateTimeImmutable $dateDebut = null;
 
+    /** État de la commande */
     #[ORM\Column(length: 20)]
     private ?string $statut = null;
+
+    // Lecture (get) et modification (set) des propriétés, générées par make:entity
 
     public function getId(): ?int
     {
