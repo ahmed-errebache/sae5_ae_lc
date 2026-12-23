@@ -1,43 +1,70 @@
+# Production : l'application telle qu'elle tourne sur un serveur.
+# En dev, Docker Compose ajoute automatiquement compose.override.yaml par-dessus ce fichier.
+#
+# Les valeurs ${…} viennent du fichier .env (modèle : .env.example).
 name: charpentier_errebache
 
-# Images publiées par la CI sur GitHub Container Registry (docker compose pull).
-# build: reste là pour construire la prod en local : docker compose -f compose.yaml up -d --build
 services:
+
+  # Le code Symfony, exécuté par PHP
   php:
+    # Image publiée par la CI sur GitHub
     image: ghcr.io/ahmed-errebache/sae5_ae_lc/php:${IMAGE_TAG:-latest}
-    build: { context: ., target: prod }
+    # Pour construire cette image (utilisé par la CI, ou en local avec « up --build »)
+    build:
+      context: .
+      target: prod
     environment:
       APP_ENV: prod
       APP_SECRET: ${APP_SECRET}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}?serverVersion=16&charset=utf8
+    # Attend que la base réponde (voir son healthcheck)
     depends_on:
-      database: { condition: service_healthy }
-    networks: [backend]
+      database:
+        condition: service_healthy
+    networks:
+      - backend
 
+  # Le serveur web : le seul service joignable depuis l'extérieur
   nginx:
     image: ghcr.io/ahmed-errebache/sae5_ae_lc/nginx:${IMAGE_TAG:-latest}
-    build: { context: ., target: nginx }
-    ports: ["${HTTP_PORT:-8080}:80"]
-    depends_on: [php]
-    networks: [frontend, backend]
+    build:
+      context: .
+      target: nginx
+    # port de la machine : port du conteneur
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    depends_on:
+      - php
+    networks:
+      - frontend
+      - backend
 
+  # La base de données
   database:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Vérifie toutes les 5 secondes que PostgreSQL accepte les connexions
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       retries: 10
-    volumes: [db_data:/var/lib/postgresql/data]
-    networks: [backend]
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - backend
 
 volumes:
+  # Les données de la base : elles survivent à la suppression du conteneur
   db_data:
 
 networks:
+  # Réseau relié à l'extérieur
   frontend:
+
+  # Réseau interne : les services se parlent entre eux, sans accès à Internet
   backend:
     internal: true

@@ -1,104 +1,113 @@
+# Intégration continue : GitHub vérifie le projet à chaque changement.
+#
+#   1. tests   démarre l'application comme en dev, puis lance les vérifications et les tests
+#   2. images  construit les images de production, et les publie si le code est sur main
 name: CI
 
 on:
+  # À chaque pull request
   pull_request:
+  # À chaque fusion sur main
   push:
     branches: [main]
+  # À la demande, avec le bouton « Run workflow » de GitHub
   workflow_dispatch:
 
+# Un nouveau push annule la vérification encore en cours sur la même branche
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Par défaut, la CI a seulement le droit de lire le dépôt
 permissions:
   contents: read
 
 jobs:
+
+  # ---------------------------------------------------------------------------
+  # 1. Le code est-il correct ?
+  # ---------------------------------------------------------------------------
   tests:
-    name: Vérifications et tests (PHP 8.5, PostgreSQL 16)
+    name: Vérifications et tests
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
-    env:
-      APP_ENV: test
-      # En environnement test, Doctrine ajoute le suffixe _test : base « cocagne_test »
-      DATABASE_URL: postgresql://cocagne:cocagne@127.0.0.1:5432/cocagne?serverVersion=16&charset=utf8
-    services:
-      database:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: cocagne
-          POSTGRES_USER: cocagne
-          POSTGRES_PASSWORD: cocagne
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U cocagne -d cocagne"
-          --health-interval 5s
-          --health-retries 10
+
+    # L'option -T de « docker compose exec » est nécessaire ici : la CI n'a pas de terminal
     steps:
-      - uses: actions/checkout@v5
+      - name: Récupérer le code
+        uses: actions/checkout@v5
 
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: "8.5"
-          extensions: intl, pdo_pgsql
-          tools: composer:v2
-          coverage: none
+      - name: Créer le fichier .env
+        run: cp .env.example .env
 
-      - name: Cache Composer
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/composer
-          key: composer-${{ hashFiles('app/composer.lock') }}
-          restore-keys: composer-
+      - name: Démarrer l'application
+        run: docker compose up -d --build
 
-      - name: Valider composer.json
-        run: composer validate --strict
+      # Dépendances
 
-      - name: Installer les dépendances
-        run: composer install --prefer-dist --no-progress --no-interaction
+      - name: Vérifier composer.json
+        run: docker compose exec -T php composer validate --strict
 
-      - name: Chercher les failles connues des dépendances
-        run: composer audit
+      - name: Chercher les failles connues dans les dépendances
+        run: docker compose exec -T php composer audit
 
-      - name: Vérifier le conteneur de services
-        run: php bin/console lint:container
+      # Configuration et templates
+
+      - name: Vérifier les services Symfony
+        run: docker compose exec -T php php bin/console lint:container
 
       - name: Vérifier les templates Twig
-        run: php bin/console lint:twig templates
+        run: docker compose exec -T php php bin/console lint:twig templates
 
       - name: Vérifier les fichiers YAML
-        run: php bin/console lint:yaml config --parse-tags
+        run: docker compose exec -T php php bin/console lint:yaml config --parse-tags
+
+      # Base de données et tests
 
       - name: Préparer la base de test
         run: |
-          php bin/console doctrine:database:create --if-not-exists
-          php bin/console doctrine:migrations:migrate --no-interaction
+          docker compose exec -T php php bin/console --env=test doctrine:database:create --if-not-exists
+          docker compose exec -T php php bin/console --env=test doctrine:migrations:migrate --no-interaction
 
-      - name: Vérifier le schéma Doctrine
-        run: php bin/console doctrine:schema:validate
+      - name: Vérifier que la base correspond aux entités
+        run: docker compose exec -T php php bin/console --env=test doctrine:schema:validate
 
-      - name: Lancer PHPUnit
-        run: php bin/phpunit
+      - name: Lancer les tests
+        run: docker compose exec -T php php bin/phpunit
 
-  docker:
-    name: Images de production (construction, publication sur main)
+      - name: Afficher les journaux des conteneurs en cas d'échec
+        if: failure()
+        run: docker compose logs
+
+  # ---------------------------------------------------------------------------
+  # 2. Les images de production
+  # ---------------------------------------------------------------------------
+  images:
+    name: Images de production
     runs-on: ubuntu-latest
-    # On ne publie que du code qui a passé les vérifications et les tests
+
+    # Seulement si les vérifications et les tests ont réussi
     needs: tests
+
+    # Droit supplémentaire : publier des images
     permissions:
       contents: read
       packages: write
+
+    # Une pull request construit les images sans les publier
     env:
-      # Publication seulement lors d'un push sur main (pas pour les pull requests)
       PUBLIER: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
     steps:
-      - uses: actions/checkout@v5
+      - name: Récupérer le code
+        uses: actions/checkout@v5
 
-      - uses: docker/setup-buildx-action@v4
+      - name: Créer le fichier .env
+        run: cp .env.example .env
 
-      - name: Connexion à GitHub Container Registry
+      - name: Construire les images
+        run: docker compose -f compose.yaml build
+
+      - name: Se connecter à GitHub Container Registry
         if: env.PUBLIER == 'true'
         uses: docker/login-action@v4
         with:
@@ -106,42 +115,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Étiquettes de l'image php
-        id: meta-php
-        uses: docker/metadata-action@v6
-        with:
-          images: ghcr.io/${{ github.repository }}/php
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha
+      # Étiquette par défaut (voir IMAGE_TAG dans .env.example)
+      - name: Publier les images avec l'étiquette « latest »
+        if: env.PUBLIER == 'true'
+        run: docker compose -f compose.yaml push php nginx
 
-      - name: Étiquettes de l'image nginx
-        id: meta-nginx
-        uses: docker/metadata-action@v6
-        with:
-          images: ghcr.io/${{ github.repository }}/nginx
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha
-
-      - name: Image php de prod
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          target: prod
-          push: ${{ env.PUBLIER == 'true' }}
-          tags: ${{ steps.meta-php.outputs.tags }}
-          labels: ${{ steps.meta-php.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Image nginx de prod
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          target: nginx
-          push: ${{ env.PUBLIER == 'true' }}
-          tags: ${{ steps.meta-nginx.outputs.tags }}
-          labels: ${{ steps.meta-nginx.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      # Les images sont déjà construites : Docker ne fait que leur ajouter une étiquette,
+      # celle du commit, pour pouvoir revenir plus tard à cette version précise
+      - name: Publier les images avec l'étiquette du commit
+        if: env.PUBLIER == 'true'
+        run: |
+          export IMAGE_TAG=sha-${GITHUB_SHA::7}
+          docker compose -f compose.yaml build
+          docker compose -f compose.yaml push php nginx
