@@ -1,3 +1,4 @@
+{# Page « Points de dépôt » (CarteController). Variable reçue : depots, la liste des dépôts à afficher. #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Points de dépôt{% endblock %}
@@ -10,8 +11,21 @@
     </section>
 
     <div class="map-layout">
-        <div class="map" data-controller="carte" data-carte-depots-value="{{ depots|json_encode|e('html_attr') }}" role="region" aria-label="Carte des points de dépôt"></div>
 
+        {#
+            La carte est dessinée par assets/controllers/carte_controller.js.
+            - data-controller indique le fichier JavaScript à utiliser.
+            - data-carte-depots-value lui transmet les dépôts, au format JSON.
+        #}
+        <div
+            class="map"
+            data-controller="carte"
+            data-carte-depots-value="{{ depots|json_encode|e('html_attr') }}"
+            role="region"
+            aria-label="Carte des points de dépôt"
+        ></div>
+
+        {# Les mêmes informations en texte, lisibles sans la carte #}
         <aside class="map-side">
             <h2>Légende</h2>
             <ul class="legend">
@@ -19,6 +33,7 @@
                 <li><span class="dot dot-public"></span> Ouvert à tous</li>
                 <li><span class="dot dot-reserve"></span> Réservé à un public</li>
             </ul>
+
             <h2>Dépôts</h2>
             <ul class="depot-list">
                 {% for depot in depots %}
@@ -30,7 +45,9 @@
                     </li>
                 {% endfor %}
             </ul>
+
             <p class="note">Données de démonstration. Les dépôts professionnels ne sont pas affichés sur la carte publique.</p>
         </aside>
+
     </div>
 {% endblock %}

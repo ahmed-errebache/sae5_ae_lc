@@ -1,3 +1,4 @@
+# En dev, /_error/404 affiche la page d'erreur 404 (de même pour les autres codes)
 when@dev:
     _errors:
         resource: '@FrameworkBundle/Resources/config/routing/errors.php'

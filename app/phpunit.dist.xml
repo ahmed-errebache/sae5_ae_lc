@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- https://phpunit.readthedocs.io/en/latest/configuration.html -->
+<!-- Réglages de PHPUnit, l'outil qui lance les tests du dossier tests/ -->
+<!-- Un avertissement, une remarque ou une fonction dépréciée fait échouer les tests (failOn…) -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          colors="true"
@@ -10,6 +11,7 @@
          bootstrap="tests/bootstrap.php"
          cacheDirectory=".phpunit.cache"
 >
+    <!-- Environnement des tests -->
     <php>
         <ini name="display_errors" value="1" />
         <ini name="error_reporting" value="-1" />
@@ -19,12 +21,14 @@
         <server name="SHELL_VERBOSITY" value="-1" />
     </php>
 
+    <!-- Où trouver les tests -->
     <testsuites>
         <testsuite name="Project Test Suite">
             <directory>tests</directory>
         </testsuite>
     </testsuites>
 
+    <!-- Le code testé. Les avertissements des bibliothèques (vendor/) sont ignorés. -->
     <source ignoreSuppressionOfDeprecations="true"
             ignoreIndirectDeprecations="true"
             restrictNotices="true"
@@ -34,6 +38,7 @@
             <directory>src</directory>
         </include>
 
+        <!-- Fonctions par lesquelles Symfony et Doctrine signalent une dépréciation -->
         <deprecationTrigger>
             <method>Doctrine\Deprecations\Deprecation::trigger</method>
             <method>Doctrine\Deprecations\Deprecation::delegateTriggerToBackend</method>

@@ -1,6 +1,7 @@
+# Migrations : les fichiers qui font évoluer la structure de la base, dans l'ordre
 doctrine_migrations:
     migrations_paths:
-        # namespace is arbitrary but should be different from App\Migrations
-        # as migrations classes should NOT be autoloaded
         'DoctrineMigrations': '%kernel.project_dir%/migrations'
+
+    # Les migrations n'apparaissent pas dans le profiler
     enable_profiler: false

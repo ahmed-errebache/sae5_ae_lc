@@ -6,6 +6,9 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Page d'accueil : présente le projet et mène aux différents modules.
+ */
 final class AccueilController extends AbstractController
 {
     #[Route('/', name: 'app_accueil')]

@@ -1,5 +1,4 @@
+# Adresse que les Live Components appellent pour se mettre à jour sans recharger la page
 live_component:
     resource: '@LiveComponentBundle/config/routes.php'
     prefix: '/_components'
-    # adjust prefix to add localization to your components
-    #prefix: '/{_locale}/_components'

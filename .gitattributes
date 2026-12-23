@@ -1,2 +1,3 @@
+# Fins de ligne Linux partout, même sous Windows : les conteneurs en ont besoin
 * text=auto eol=lf
 *.bat text eol=crlf

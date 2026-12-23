@@ -6,6 +6,9 @@ use App\Repository\ProduitRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Produit du jardin qui peut entrer dans un panier : un légume, un fruit…
+ */
 #[ORM\Entity(repositoryClass: ProduitRepository::class)]
 class Produit
 {
@@ -17,11 +20,18 @@ class Produit
     #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
+    /** Unité dans laquelle le produit est compté : pièce, kg, botte… */
     #[ORM\Column(length: 20)]
     private ?string $unite = null;
 
+    /**
+     * Prix d'une unité, en euros. PHP reçoit les nombres décimaux de la base sous forme de texte,
+     * ce qui évite les erreurs d'arrondi.
+     */
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $prixUnitaire = null;
+
+    // Lecture (get) et modification (set) des propriétés, générées par make:entity
 
     public function getId(): ?int
     {

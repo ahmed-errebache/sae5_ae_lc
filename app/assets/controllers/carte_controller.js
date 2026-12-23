@@ -2,6 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.min.css';
 
+// Couleur des points selon la catégorie du dépôt (les mêmes que la légende dans app.css)
 const COULEURS = {
     jardin: '#16301F',
     public: '#2E6FA8',
@@ -9,60 +10,84 @@ const COULEURS = {
 };
 
 /*
- * Carte des points de dépôt (Leaflet).
- * Prototype : tuiles publiques d'OpenStreetMap, à remplacer en production
- * par un serveur de tuiles dédié (politique d'usage du serveur public).
+ * Carte des points de dépôt, dessinée avec la bibliothèque Leaflet.
+ *
+ * Le fond de carte vient du serveur public d'OpenStreetMap, dont l'usage est limité :
+ * il faudra un serveur dédié si l'application est ouverte à beaucoup de visiteurs.
  */
 export default class extends Controller {
+    // Les dépôts envoyés par le template, dans data-carte-depots-value
     static values = { depots: Array };
 
+    // Appelée par Stimulus quand la carte apparaît dans la page
     connect() {
         this.map = L.map(this.element);
 
+        this.afficherFond();
+        this.afficherDepots();
+        this.cadrer();
+    }
+
+    // Appelée par Stimulus quand la carte disparaît de la page
+    disconnect() {
+        this.map.remove();
+    }
+
+    // Le fond de carte est fait d'images carrées : {z} est le niveau de zoom, {x} et {y} la position
+    afficherFond() {
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; contributeurs OpenStreetMap',
         }).addTo(this.map);
+    }
 
-        const points = this.depotsValue.map((depot) => {
-            L.circleMarker([depot.lat, depot.lng], {
+    // Un point de couleur par dépôt, avec une bulle d'information au clic
+    afficherDepots() {
+        this.depotsValue.forEach((depot) => {
+            const point = L.circleMarker([depot.lat, depot.lng], {
                 radius: depot.categorie === 'jardin' ? 13 : 10,
                 color: '#ffffff',
                 weight: 3,
                 fillColor: COULEURS[depot.categorie] ?? '#666666',
                 fillOpacity: 1,
-            })
-                .addTo(this.map)
-                .bindPopup(this.popup(depot));
+            });
 
-            return [depot.lat, depot.lng];
+            point.addTo(this.map);
+            point.bindPopup(this.creerBulle(depot));
         });
+    }
 
-        if (points.length > 0) {
-            this.map.fitBounds(points, { padding: [40, 40] });
+    // Ajuste le zoom pour voir tous les dépôts, ou montre Saint-Dié s'il n'y en a aucun
+    cadrer() {
+        const positions = this.depotsValue.map((depot) => [depot.lat, depot.lng]);
+
+        if (positions.length > 0) {
+            this.map.fitBounds(positions, { padding: [40, 40] });
         } else {
             this.map.setView([48.2846, 6.9492], 13);
         }
     }
 
-    disconnect() {
-        this.map?.remove();
-    }
+    // Contenu de la bulle : nom, créneau, puis mention et « COMPLET » si besoin.
+    // Les textes sont ajoutés comme du texte, jamais comme du HTML : un nom de dépôt
+    // ne peut donc pas introduire de code dans la page.
+    creerBulle(depot) {
+        const bulle = document.createElement('div');
 
-    popup(depot) {
-        const div = document.createElement('div');
-        const titre = document.createElement('strong');
-        titre.textContent = depot.nom;
-        div.append(titre, document.createElement('br'), depot.creneau);
+        const nom = document.createElement('strong');
+        nom.textContent = depot.nom;
+        bulle.append(nom, document.createElement('br'), depot.creneau);
+
         if (depot.mention) {
-            const em = document.createElement('em');
-            em.textContent = depot.mention;
-            div.append(document.createElement('br'), em);
-        }
-        if (depot.complet) {
-            div.append(document.createElement('br'), 'COMPLET');
+            const mention = document.createElement('em');
+            mention.textContent = depot.mention;
+            bulle.append(document.createElement('br'), mention);
         }
 
-        return div;
+        if (depot.complet) {
+            bulle.append(document.createElement('br'), 'COMPLET');
+        }
+
+        return bulle;
     }
 }

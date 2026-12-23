@@ -1,5 +1,7 @@
 <?php
 
+// Exécuté une fois avant les tests : charge les classes et les variables des fichiers .env.
+
 use Symfony\Component\Dotenv\Dotenv;
 
 require dirname(__DIR__).'/vendor/autoload.php';

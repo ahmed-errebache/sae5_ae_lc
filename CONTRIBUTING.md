@@ -44,6 +44,8 @@ docker compose exec php php bin/phpunit
 ```
 Une modification de la base passe toujours par une migration (`make:migration`), commitée avec l'entité.
 
+Le style du code et la marche à suivre pour ajouter une page, une table ou un test : [docs/developper.md](docs/developper.md).
+
 ## Licence
 Le projet est sous licence [AGPL-3.0-or-later](LICENSE). En contribuant, vous acceptez que vos contributions soient
 publiées sous cette licence : toute version modifiée mise à disposition, y compris en ligne, doit partager son code source.

@@ -7,6 +7,9 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * Recherches dans la table point_depot.
+ * find(), findAll(), findBy() et findOneBy() existent déjà ; les autres s'ajoutent ici.
+ *
  * @extends ServiceEntityRepository<PointDepot>
  */
 class PointDepotRepository extends ServiceEntityRepository

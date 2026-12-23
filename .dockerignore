@@ -1,9 +1,14 @@
+# Fichiers à ne pas copier dans les images Docker
+
+# Git, documentation et mots de passe
 .git
+*.md
 .env
+app/.env.local
+
+# Dépendances, cache et fichiers générés : ils sont recréés pendant la construction
 **/vendor
 **/var
-app/.env.local
-*.md
 app/assets/vendor
 app/public/assets
 app/public/bundles

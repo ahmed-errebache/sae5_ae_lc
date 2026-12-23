@@ -1,7 +1,8 @@
+# Mots de passe et réglages de la machine
 /.env
-/app/vendor/
-/app/var/
-/app/.env.local
-/app/.env.*.local
+
+# Réglages des éditeurs de code
 .idea/
 .vscode/
+
+# Les fichiers propres à Symfony sont ignorés par app/.gitignore

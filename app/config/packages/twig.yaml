@@ -1,6 +1,8 @@
+# Twig : les templates HTML du dossier templates/
 twig:
     file_name_pattern: '*.twig'
 
+# Pendant les tests, utiliser une variable qui n'existe pas provoque une erreur
 when@test:
     twig:
         strict_variables: true

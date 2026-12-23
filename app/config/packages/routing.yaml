@@ -1,10 +1,11 @@
+# Routes : les adresses de l'application
 framework:
     router:
-        # Configure how to generate URLs in non-HTTP contexts, such as CLI commands.
-        # See https://symfony.com/doc/current/routing.html#generating-urls-in-commands
+        # Adresse du site pour les liens créés en dehors d'une page (dans une commande, par exemple)
         default_uri: '%env(DEFAULT_URI)%'
 
 when@prod:
     framework:
         router:
+            # Un lien mal construit ne bloque pas la page en production
             strict_requirements: null
