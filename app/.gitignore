@@ -1,3 +1,5 @@
+# Fichiers à ne pas commiter : ils sont propres à une machine ou recréés automatiquement.
+# Les lignes ###> et ###< sont utilisées par Composer : ne pas les retirer.
 
 ###> symfony/framework-bundle ###
 /.env.local
@@ -18,3 +20,6 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+# Aide à la saisie pour les éditeurs de code, recréée par Symfony
+/config/reference.php
