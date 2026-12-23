@@ -4,6 +4,13 @@ Binôme : Lucas Charpentier, Ahmed Errebache — BUT3 Informatique, IUT de Saint
 ## Stack
 Symfony 7.4 · PHP 8.5-FPM · PostgreSQL 16 · nginx 1.27 · Docker Compose
 
+## Documentation
+- [Architecture](docs/architecture.md) : le chemin d'une page, le rôle de chaque fichier et de chaque bibliothèque
+- [Docker](docs/docker.md) : les services, le dev et la production, ajouter un service
+- [Développer](docs/developper.md) : ajouter une page, une table, un composant ou un test
+- [Modèle de données](docs/modele-donnees.md) : les tables et leurs liens
+- [Contribuer](CONTRIBUTING.md) : branches, commits et pull requests
+
 ## Lancer le projet (dev)
 ```bash
 cp .env.example .env          # puis changer les mots de passe
@@ -32,7 +39,7 @@ docker compose down                                             # arrêter (ajou
 
 ## Tests
 ```bash
-# une seule fois : base de test (cocagne_test)
+# la première fois, puis après chaque nouvelle migration : préparer la base de test (cocagne_test)
 docker compose exec php php bin/console --env=test doctrine:database:create --if-not-exists
 docker compose exec php php bin/console --env=test doctrine:migrations:migrate --no-interaction
 
@@ -55,9 +62,6 @@ Pour construire la production en local plutôt que la télécharger : `docker co
 Seul `compose.yaml` est lu (pas d'Adminer ni de service `composer`). Les images contiennent le code, les dépendances
 et les assets compilés ; les migrations sont appliquées au démarrage du conteneur `php`. `IMAGE_TAG` dans `.env`
 choisit une version précise (`sha-xxxxxxx`). En dev, l'image PHP s'appelle `charpentier_errebache/php:dev`.
-
-## Contribuer
-Branches, commits et pull requests : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 [GNU AGPL-3.0-or-later](LICENSE) : toute version modifiée mise à disposition, y compris en ligne, doit partager son code source.
