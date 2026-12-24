@@ -13,7 +13,7 @@ doctrine:
 
     # Correspondance entre les classes et les tables
     orm:
-        # Chargement différé : le client d'une commande, par exemple, n'est lu dans la base
+        # Chargement différé : la formule d'un abonnement, par exemple, n'est lue dans la base
         # que si le code s'en sert
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true

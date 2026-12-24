@@ -2,20 +2,20 @@
 
 namespace App\Repository;
 
-use App\Entity\Commande;
+use App\Entity\Arret;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * Recherches dans la table commande.
+ * Recherches dans la table arret.
  * find(), findAll(), findBy() et findOneBy() existent déjà ; les autres s'ajoutent ici.
  *
- * @extends ServiceEntityRepository<Commande>
+ * @extends ServiceEntityRepository<Arret>
  */
-class CommandeRepository extends ServiceEntityRepository
+class ArretRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Commande::class);
+        parent::__construct($registry, Arret::class);
     }
 }
