@@ -1,11 +1,10 @@
-{# Page « Points de dépôt » (CarteController). Variable reçue : depots, la liste des dépôts à afficher. #}
+{# Page « Points de dépôt » (CarteController). Variable reçue : depots, le jardin et les dépôts à afficher. #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Points de dépôt{% endblock %}
 
 {% block body %}
     <section class="page-head">
-        <p class="eyebrow">Prototype</p>
         <h1>Les points de dépôt</h1>
         <p class="lead">Cliquez sur un point pour voir le créneau de retrait des paniers.</p>
     </section>
@@ -39,14 +38,17 @@
                 {% for depot in depots %}
                     <li>
                         <strong>{{ depot.nom }}</strong><br>
-                        {{ depot.creneau }}
-                        {% if depot.mention is defined %}<br><em>{{ depot.mention }}</em>{% endif %}
+                        {{ depot.adresse }}
+                        {% if depot.creneaux %}<br>{{ depot.creneaux }}{% endif %}
+                        {% if depot.mention %}<br><em>{{ depot.mention }}</em>{% endif %}
                         {% if depot.complet %}<br><span class="badge">Complet</span>{% endif %}
                     </li>
+                {% else %}
+                    <li>Aucun point de dépôt pour le moment.</li>
                 {% endfor %}
             </ul>
 
-            <p class="note">Données de démonstration. Les dépôts professionnels ne sont pas affichés sur la carte publique.</p>
+            <p class="note">Les dépôts professionnels ne sont pas affichés sur la carte publique.</p>
         </aside>
 
     </div>

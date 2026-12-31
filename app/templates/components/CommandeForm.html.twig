@@ -1,8 +1,8 @@
 {#
     Formulaire de commande (src/Twig/Components/CommandeForm.php).
 
-    - « this » désigne l'objet PHP : this.paniers appelle getPaniers().
-    - panier, frequence et depot sont les choix du client.
+    - « computed » désigne l'objet PHP : computed.paniers appelle getPaniers(), une seule fois par affichage.
+    - panier, frequence et depot sont les choix du client. panier et depot sont des identifiants de la base.
     - data-model="panier" relie un champ à un choix : le modifier met à jour tout le formulaire.
 #}
 <div {{ attributes }}>
@@ -10,17 +10,19 @@
     <fieldset>
         <legend>1. Votre panier</legend>
 
-        {% for code, unPanier in this.paniers %}
+        {% for unPanier in computed.paniers %}
             <label>
                 <input
                     type="radio"
                     name="panier"
-                    value="{{ code }}"
+                    value="{{ unPanier.id }}"
                     data-model="panier"
-                    {{ panier == code ? 'checked' }}
+                    {{ panier == unPanier.id ? 'checked' }}
                 >
                 {{ unPanier.nom }} — {{ unPanier.prix|number_format(2, ',', ' ') }} €
             </label><br>
+        {% else %}
+            <p>Aucun panier n'est proposé pour le moment.</p>
         {% endfor %}
     </fieldset>
 
@@ -28,8 +30,8 @@
         <legend>2. Fréquence</legend>
 
         <select data-model="frequence">
-            {% for code, uneFrequence in this.frequences %}
-                <option value="{{ code }}" {{ frequence == code ? 'selected' }}>{{ uneFrequence.label }}</option>
+            {% for uneFrequence in computed.frequences %}
+                <option value="{{ uneFrequence.value }}" {{ frequence == uneFrequence ? 'selected' }}>{{ uneFrequence.libelle }}</option>
             {% endfor %}
         </select>
     </fieldset>
@@ -38,40 +40,42 @@
         <legend>3. Point de dépôt</legend>
 
         {# Un dépôt sans place reste affiché, mais ne peut pas être choisi #}
-        {% for code, unDepot in this.depots %}
+        {% for unDepot in computed.depots %}
             <label>
                 <input
                     type="radio"
                     name="depot"
-                    value="{{ code }}"
+                    value="{{ unDepot.id }}"
                     data-model="depot"
-                    {{ depot == code ? 'checked' }}
-                    {{ unDepot.places == 0 ? 'disabled' }}
+                    {{ depot == unDepot.id ? 'checked' }}
+                    {{ unDepot.complet ? 'disabled' }}
                 >
-                {{ unDepot.nom }} — {{ unDepot.creneau }}
-                {% if unDepot.mention is defined %}<em>({{ unDepot.mention }})</em>{% endif %}
-                {% if unDepot.places == 0 %}<strong>complet</strong>{% endif %}
+                {{ unDepot.nom }} — {{ unDepot.creneaux }}
+                {% if unDepot.mentionReservation %}<em>({{ unDepot.mentionReservation }})</em>{% endif %}
+                {% if unDepot.complet %}<strong>complet</strong>{% endif %}
             </label><br>
+        {% else %}
+            <p>Aucun point de dépôt n'est proposé pour le moment.</p>
         {% endfor %}
     </fieldset>
 
     <aside>
         <h2>Récapitulatif</h2>
 
-        {% if this.prixMensuel is null %}
+        {% if computed.formule is null %}
             <p>Choisissez un panier.</p>
         {% else %}
-            <p>{{ this.paniers[panier].nom }}, {{ this.frequences[frequence].label|lower }}</p>
+            <p>{{ computed.formule.produit.nom }}, {{ frequence.libelle|lower }}</p>
 
-            {% if depot %}
-                <p>Retrait : {{ this.depots[depot].nom }} ({{ this.depots[depot].creneau }})</p>
+            {% if computed.depotChoisi %}
+                <p>Retrait : {{ computed.depotChoisi.nom }} ({{ computed.depotChoisi.creneaux }})</p>
             {% endif %}
 
-            <p><strong>{{ this.prixMensuel|number_format(2, ',', ' ') }} € / mois</strong></p>
+            <p><strong>{{ computed.prixMensuel|number_format(2, ',', ' ') }} € / mois</strong></p>
         {% endif %}
 
         {# L'enregistrement de la commande n'est pas encore programmé #}
-        <button type="button" {{ not this.complet ? 'disabled' }}>Valider ma commande</button>
+        <button type="button" {{ not computed.complet ? 'disabled' }}>Valider ma commande</button>
     </aside>
 
 </div>
