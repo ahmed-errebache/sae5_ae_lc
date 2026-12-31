@@ -47,17 +47,24 @@ final class CommandeControllerTest extends WebTestCase
 
         $composant = $this->createLiveComponent(CommandeForm::class, client: $client);
 
-        // Le client fait ses trois choix. Le navigateur envoie toujours du texte.
+        // Le client fait ses choix. Le navigateur envoie toujours du texte.
         $composant
             ->set('panier', (string) $panier->getId())
             ->set('frequence', 'bimensuel')
-            ->set('depot', (string) $depot->getId());
+            ->set('depot', (string) $depot->getId())
+            ->set('tournee', (string) $depot->getArrets()->first()->getTournee()->getId());
+
+        // La première date proposée, lue dans la page
+        $date = $composant->render()->crawler()->filter('input[name="livraison"]')->first()->attr('value');
+        $composant->set('livraison', $date);
 
         $html = (string) $composant->render();
 
         // Le prix et le lieu sont affichés : 23,70 € x 2 livraisons = 47,40 €
         self::assertStringContainsString('47,40 € / mois', $html);
-        self::assertStringContainsString('Retrait : Boulangerie du centre (Mercredi 16h-19h, vendredi 16h-19h)', $html);
+        self::assertStringContainsString('Retrait : Boulangerie du centre, mercredi 16h-19h', $html);
+
+        self::assertStringContainsString('Première livraison : '.date('d/m/Y', strtotime($date)), $html);
 
         // Le bouton n'est plus désactivé
         self::assertStringNotContainsString('disabled>Valider', $html);

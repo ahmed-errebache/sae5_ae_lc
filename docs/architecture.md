@@ -33,6 +33,17 @@ La page `/commande` ajoute une étape : à chaque choix, le composant `CommandeF
 et seul le formulaire est mis à jour, sans recharger la page. Il utilise la même méthode `findPourLePublic()` : la carte
 et le formulaire partent donc de la même liste de dépôts.
 
+Dans ce formulaire, chaque choix dépend des précédents :
+
+1. le dépôt donne les jours de retrait, un par tournée qui le dessert ;
+2. le jour et la fréquence donnent les 4 prochaines dates possibles, au moins 2 jours après la commande, car le panier
+   est préparé la veille de la livraison ;
+3. la date choisie donne la série de semaines de l'abonnement (voir `calendrier` dans le
+   [modèle de données](modele-donnees.md)).
+
+Rien n'est choisi à la place du client. Quand un choix change, `CommandeForm::effacerChoixIndisponibles()` garde le jour
+et la date s'ils sont toujours proposés. Sinon, il les efface et le client choisit de nouveau.
+
 ## Où se trouve quoi
 
 ### À la racine : ce qui fait tourner l'application
