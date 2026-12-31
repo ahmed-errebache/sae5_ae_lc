@@ -114,6 +114,25 @@ class PointDepot
 
     // Lecture (get, is) et modification (set, add, remove) des propriétés, au format de make:entity
 
+    /** Jours et heures de retrait, par exemple « Mercredi 16h-19h, vendredi 16h-19h » */
+    public function getCreneaux(): string
+    {
+        $creneaux = [];
+
+        foreach ($this->arrets as $arret) {
+            $jour = $arret->getTournee()->getJourLivraison()->value;
+            $creneaux[] = trim($jour.' '.$arret->getCreneauxRecuperation());
+        }
+
+        return ucfirst(implode(', ', $creneaux));
+    }
+
+    /** Vrai s'il ne reste aucune place. Les abonnements seront décomptés quand les commandes seront enregistrées. */
+    public function isComplet(): bool
+    {
+        return $this->capaciteMax === 0;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

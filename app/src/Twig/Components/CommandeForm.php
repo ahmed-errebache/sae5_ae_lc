@@ -2,6 +2,12 @@
 
 namespace App\Twig\Components;
 
+use App\Entity\Formule;
+use App\Entity\PointDepot;
+use App\Entity\Produit;
+use App\Enum\Frequence;
+use App\Repository\FormuleRepository;
+use App\Repository\PointDepotRepository;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
@@ -24,103 +30,109 @@ final class CommandeForm
     // writable: true autorise le formulaire à la modifier.
     // ------------------------------------------------------------------
 
-    /** Code du panier choisi (voir getPaniers), null tant que rien n'est choisi */
+    /** Identifiant du panier choisi, null tant que rien n'est choisi */
     #[LiveProp(writable: true)]
-    public ?string $panier = null;
+    public ?int $panier = null;
 
-    /** Code de la fréquence choisie (voir getFrequences) */
     #[LiveProp(writable: true)]
-    public string $frequence = 'hebdo';
+    public Frequence $frequence = Frequence::Hebdomadaire;
 
-    /** Code du point de dépôt choisi (voir getDepots), null tant que rien n'est choisi */
+    /** Identifiant du point de dépôt choisi, null tant que rien n'est choisi */
     #[LiveProp(writable: true)]
-    public ?string $depot = null;
+    public ?int $depot = null;
+
+    public function __construct(
+        private readonly FormuleRepository $formuleRepository,
+        private readonly PointDepotRepository $pointDepotRepository,
+    ) {
+    }
 
     // ------------------------------------------------------------------
-    // Valeurs proposées
-    // Données de démonstration, en attendant celles de la base.
+    // Valeurs proposées, lues dans la base
     // ------------------------------------------------------------------
 
-    /** Les paniers, avec leur prix en euros pour une livraison */
+    /**
+     * Les paniers qui ont au moins une formule. Plusieurs formules ont le même panier :
+     * le ranger sous son identifiant évite de le répéter.
+     *
+     * @return Produit[]
+     */
     public function getPaniers(): array
     {
-        return [
-            'petit' => [
-                'nom' => 'Petit panier',
-                'prix' => 12.0,
-            ],
-            'grand' => [
-                'nom' => 'Grand panier',
-                'prix' => 18.0,
-            ],
-        ];
+        $paniers = [];
+
+        foreach ($this->formuleRepository->findProposees() as $formule) {
+            $panier = $formule->getProduit();
+            $paniers[$panier->getId()] = $panier;
+        }
+
+        return $paniers;
     }
 
-    /** Les fréquences, avec le nombre de livraisons par mois */
+    /** @return Frequence[] */
     public function getFrequences(): array
     {
-        return [
-            'hebdo' => [
-                'label' => 'Chaque semaine',
-                'parMois' => 4,
-            ],
-            'bimensuel' => [
-                'label' => 'Toutes les 2 semaines',
-                'parMois' => 2,
-            ],
-            'mensuel' => [
-                'label' => 'Chaque mois',
-                'parMois' => 1,
-            ],
-        ];
+        return Frequence::cases();
     }
 
-    /** Les points de dépôt, avec le nombre de places restantes (0 = complet) */
+    /** @return PointDepot[] */
     public function getDepots(): array
     {
-        return [
-            'boulangerie' => [
-                'nom' => 'Boulangerie du centre',
-                'categorie' => 'public',
-                'places' => 5,
-                'creneau' => 'Mercredi 16h-19h',
-            ],
-            'mairie' => [
-                'nom' => 'Mairie annexe',
-                'categorie' => 'public',
-                'places' => 0,
-                'creneau' => 'Jeudi 17h-19h',
-            ],
-            'ce-usine' => [
-                'nom' => 'CE Usine Vosges',
-                'categorie' => 'reserve',
-                'places' => 8,
-                'creneau' => 'Vendredi 12h-14h',
-                'mention' => 'Réservé aux salariés de l’entreprise',
-            ],
-        ];
+        return $this->pointDepotRepository->findPourLePublic();
     }
 
     // ------------------------------------------------------------------
-    // Valeurs calculées à partir des choix
+    // Valeurs trouvées à partir des choix
+    //
+    // Les identifiants viennent du navigateur, où ils peuvent être modifiés :
+    // ils sont donc toujours cherchés parmi les valeurs proposées.
     // ------------------------------------------------------------------
+
+    /** La formule qui correspond au panier et à la fréquence, null si elle n'est pas proposée */
+    public function getFormule(): ?Formule
+    {
+        foreach ($this->formuleRepository->findProposees() as $formule) {
+            if ($formule->getProduit()->getId() === $this->panier && $formule->getFrequence() === $this->frequence) {
+                return $formule;
+            }
+        }
+
+        return null;
+    }
+
+    /** Le point de dépôt choisi, null s'il n'est pas proposé ou s'il est complet */
+    public function getDepotChoisi(): ?PointDepot
+    {
+        foreach ($this->getDepots() as $depot) {
+            if ($depot->getId() === $this->depot && !$depot->isComplet()) {
+                return $depot;
+            }
+        }
+
+        return null;
+    }
 
     /** Prix par mois en euros, null tant qu'aucun panier n'est choisi */
     public function getPrixMensuel(): ?float
     {
-        if ($this->panier === null) {
+        $formule = $this->getFormule();
+
+        if ($formule === null) {
             return null;
         }
 
-        $prixDuPanier = $this->getPaniers()[$this->panier]['prix'];
-        $livraisonsParMois = $this->getFrequences()[$this->frequence]['parMois'];
+        $livraisonsParMois = match ($this->frequence) {
+            Frequence::Hebdomadaire => 4,
+            Frequence::Quinzaine => 2,
+            Frequence::Mensuelle => 1,
+        };
 
-        return $prixDuPanier * $livraisonsParMois;
+        return $formule->getProduit()->getPrix() * $livraisonsParMois;
     }
 
     /** Vrai si la commande peut être validée : un panier et un point de dépôt sont choisis */
     public function isComplet(): bool
     {
-        return $this->panier !== null && $this->depot !== null;
+        return $this->getFormule() !== null && $this->getDepotChoisi() !== null;
     }
 }

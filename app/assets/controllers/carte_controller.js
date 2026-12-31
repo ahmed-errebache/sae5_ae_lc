@@ -68,7 +68,7 @@ export default class extends Controller {
         }
     }
 
-    // Contenu de la bulle : nom, créneau, puis mention et « COMPLET » si besoin.
+    // Contenu de la bulle : nom, adresse, puis créneaux, mention et « COMPLET » si besoin.
     // Les textes sont ajoutés comme du texte, jamais comme du HTML : un nom de dépôt
     // ne peut donc pas introduire de code dans la page.
     creerBulle(depot) {
@@ -76,7 +76,12 @@ export default class extends Controller {
 
         const nom = document.createElement('strong');
         nom.textContent = depot.nom;
-        bulle.append(nom, document.createElement('br'), depot.creneau);
+        bulle.append(nom, document.createElement('br'), depot.adresse);
+
+        // Le jardin n'a pas de créneau de retrait
+        if (depot.creneaux) {
+            bulle.append(document.createElement('br'), depot.creneaux);
+        }
 
         if (depot.mention) {
             const mention = document.createElement('em');

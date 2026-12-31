@@ -18,4 +18,22 @@ class FormuleRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Formule::class);
     }
+
+    /**
+     * Les formules proposées, avec leur panier, du moins cher au plus cher.
+     *
+     * @return Formule[]
+     */
+    public function findProposees(): array
+    {
+        return $this->createQueryBuilder('formule')
+            ->addSelect('panier')
+            ->join('formule.produit', 'panier')
+            ->where('formule.actif = true')
+            ->andWhere('panier.actif = true')
+            ->orderBy('panier.prix')
+            ->addOrderBy('formule.id')
+            ->getQuery()
+            ->getResult();
+    }
 }

@@ -2,6 +2,9 @@
 
 namespace App\Tests\Controller;
 
+use App\Repository\PointDepotRepository;
+use App\Repository\ProduitRepository;
+use App\Tests\AvecDonneesDemo;
 use App\Twig\Components\CommandeForm;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
@@ -11,11 +14,14 @@ use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
  */
 final class CommandeControllerTest extends WebTestCase
 {
+    use AvecDonneesDemo;
     use InteractsWithLiveComponents;
 
     public function testIndex(): void
     {
         $client = static::createClient();
+        $this->chargerDonneesDemo();
+
         $client->request('GET', '/commande');
 
         self::assertResponseIsSuccessful();
@@ -23,23 +29,35 @@ final class CommandeControllerTest extends WebTestCase
 
         // Rien n'est encore choisi : le récapitulatif invite à choisir un panier
         self::assertSelectorTextContains('aside', 'Choisissez un panier.');
+
+        // Seule la mairie, qui est complète, ne peut pas être choisie
+        self::assertSelectorCount(1, 'input[name="depot"][disabled]');
     }
 
     public function testRecapitulatifMisAJourEnDirect(): void
     {
-        $composant = $this->createLiveComponent(CommandeForm::class);
+        $client = static::createClient();
+        $this->chargerDonneesDemo();
 
-        // Le client fait ses trois choix
+        // Garde la même connexion d'une mise à jour à l'autre, donc les données de démonstration
+        $client->disableReboot();
+
+        $panier = self::getContainer()->get(ProduitRepository::class)->findOneBy(['nom' => 'Panier familial']);
+        $depot = self::getContainer()->get(PointDepotRepository::class)->findOneBy(['nom' => 'Boulangerie du centre']);
+
+        $composant = $this->createLiveComponent(CommandeForm::class, client: $client);
+
+        // Le client fait ses trois choix. Le navigateur envoie toujours du texte.
         $composant
-            ->set('panier', 'grand')
+            ->set('panier', (string) $panier->getId())
             ->set('frequence', 'bimensuel')
-            ->set('depot', 'boulangerie');
+            ->set('depot', (string) $depot->getId());
 
         $html = (string) $composant->render();
 
-        // Le prix et le lieu sont affichés : 18 € x 2 livraisons = 36 €
-        self::assertStringContainsString('36,00 € / mois', $html);
-        self::assertStringContainsString('Retrait : Boulangerie du centre', $html);
+        // Le prix et le lieu sont affichés : 23,70 € x 2 livraisons = 47,40 €
+        self::assertStringContainsString('47,40 € / mois', $html);
+        self::assertStringContainsString('Retrait : Boulangerie du centre (Mercredi 16h-19h, vendredi 16h-19h)', $html);
 
         // Le bouton n'est plus désactivé
         self::assertStringNotContainsString('disabled>Valider', $html);

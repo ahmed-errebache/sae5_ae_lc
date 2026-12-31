@@ -13,8 +13,9 @@ flowchart LR
     P <-->|requêtes SQL| B[(database<br>PostgreSQL)]
 ```
 
-Chaque bloc de droite est un conteneur Docker. Pour l'instant, les pages utilisent des données de démonstration
-écrites dans le code : la base existe, avec ses tables, mais aucune page ne la lit encore.
+Chaque bloc de droite est un conteneur Docker. La carte et le formulaire de commande lisent la base. Tant qu'elle est
+vide, ils n'ont rien à proposer : `app:demo` la remplit avec des
+[données de démonstration](modele-donnees.md#les-données-de-démonstration).
 
 ## Le chemin d'une page
 
@@ -23,12 +24,14 @@ Exemple avec `/carte` :
 1. Le navigateur demande `/carte` à nginx. Ce n'est pas un fichier : nginx transmet à `public/index.php`.
 2. `index.php` démarre Symfony (`src/Kernel.php`).
 3. Symfony cherche la route `/carte` et trouve `CarteController::index()`.
-4. Le contrôleur prépare les données : ici, les dépôts, sans les professionnels.
+4. Le contrôleur demande les données à la base : `PointDepotRepository::findPourLePublic()` renvoie les dépôts, sans les
+   professionnels.
 5. Il les donne au template `templates/carte/index.html.twig`, qui produit le HTML.
 6. Le navigateur affiche la page, puis `carte_controller.js` dessine la carte.
 
 La page `/commande` ajoute une étape : à chaque choix, le composant `CommandeForm` est recalculé sur le serveur,
-et seul le formulaire est mis à jour, sans recharger la page.
+et seul le formulaire est mis à jour, sans recharger la page. Il utilise la même méthode `findPourLePublic()` : la carte
+et le formulaire partent donc de la même liste de dépôts.
 
 ## Où se trouve quoi
 
