@@ -99,6 +99,31 @@ En plus des liens obligatoires, la base refuse les doublons suivants :
 | `arret` | tournée et point de dépôt |
 | `calendrier` | tournée, saison, fréquence et série de semaines |
 
+## Les données de démonstration
+
+La commande `app:demo` (`app/src/Command/DemoCommand.php`) remplit une base vide :
+
+| Données | Contenu |
+|---|---|
+| Jardin et saison | Un jardin fictif à Saint-Dié, et la saison 2027 : 50 semaines, du 4 janvier au 17 décembre |
+| Paniers | Simple (13,80 €) et Familial (23,70 €), chacun à 3 fréquences |
+| Tournées | Le mercredi et le vendredi, avec leurs jours de livraison pour chaque fréquence |
+| Points de dépôt | 5 dépôts, un pour chaque cas : livré deux jours, complet, ouvert à tous, réservé, professionnel |
+| Adhérent | Camille Martin, la personne qui commande |
+
+Le code du dépôt réservé « CE Usine Vosges » est `COCAGNE`. Il est public, car il sert seulement à essayer
+l'application.
+
+Si la base contient déjà un jardin, la commande n'ajoute rien. Pour repartir de zéro en dev, **en effaçant toute la
+base** :
+
+```bash
+docker compose down -v
+docker compose up -d
+docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec php php bin/console app:demo
+```
+
 ## Les différences avec le MCD du rendu 6
 
 | Différence | Raison |

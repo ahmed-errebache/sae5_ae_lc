@@ -16,6 +16,7 @@ Symfony 7.4 · PHP 8.5-FPM · PostgreSQL 16 · nginx 1.27 · Docker Compose
 cp .env.example .env          # puis changer les mots de passe
 docker compose up -d --build
 docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec php php bin/console app:demo   # données de démonstration
 ```
 À chaque démarrage, le service `composer` installe les dépendances (`composer install`, qui lance aussi
 `importmap:install`) puis s'arrête ; `php` démarre ensuite. La première fois, comptez une à deux minutes.
@@ -56,6 +57,7 @@ Il suffit de `compose.yaml` et d'un `.env` (copié de `.env.example`) :
 ```bash
 docker compose -f compose.yaml pull
 docker compose -f compose.yaml up -d
+docker compose -f compose.yaml exec php php bin/console app:demo   # la première fois : données de démonstration
 ```
 Pour construire la production en local plutôt que la télécharger : `docker compose -f compose.yaml up -d --build`.
 

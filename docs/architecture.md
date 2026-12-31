@@ -48,6 +48,7 @@ et seul le formulaire est mis à jour, sans recharger la page.
 | Dossier ou fichier | Rôle |
 |---|---|
 | `src/Controller/` | Une classe par page : reçoit la demande, renvoie la réponse |
+| `src/Command/` | Commandes à lancer dans le terminal, comme `app:demo` |
 | `src/Twig/Components/` | Composants d'interface, comme le formulaire de commande |
 | `src/Entity/` | Une classe par table de la base |
 | `src/Enum/` | Listes de valeurs autorisées : fréquences, unités, statuts… |
