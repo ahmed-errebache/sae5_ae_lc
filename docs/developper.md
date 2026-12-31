@@ -88,8 +88,12 @@ avant de l'enregistrer.
 
 | Pour vérifier | Classe à étendre | Exemple |
 |---|---|---|
-| Un calcul, une règle | `TestCase` | `tests/Twig/Components/CommandeFormTest.php` |
+| Un calcul, une règle | `TestCase` | `tests/Entity/AbonnementTest.php` |
+| Une classe qui lit la base | `KernelTestCase` | `tests/Twig/Components/CommandeFormTest.php` |
 | Une page, un affichage | `WebTestCase` | `tests/Controller/PagesTest.php` |
+
+La base de test est vide. Pour y mettre les données de `app:demo` le temps d'un test, utiliser le trait
+`AvecDonneesDemo` et appeler `chargerDonneesDemo()`.
 
 Le nom d'une méthode de test commence par `test`. La base de test se prépare une fois
 (voir [README](../README.md#tests)). Pour lancer tous les tests, ou un seul :
