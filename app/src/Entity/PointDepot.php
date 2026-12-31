@@ -120,8 +120,7 @@ class PointDepot
         $creneaux = [];
 
         foreach ($this->arrets as $arret) {
-            $jour = $arret->getTournee()->getJourLivraison()->value;
-            $creneaux[] = trim($jour.' '.$arret->getCreneauxRecuperation());
+            $creneaux[] = $arret->getCreneau();
         }
 
         return ucfirst(implode(', ', $creneaux));

@@ -2,14 +2,18 @@
 
 namespace App\Twig\Components;
 
+use App\Entity\Arret;
+use App\Entity\DateLivraison;
 use App\Entity\Formule;
 use App\Entity\PointDepot;
 use App\Entity\Produit;
 use App\Enum\Frequence;
+use App\Repository\DateLivraisonRepository;
 use App\Repository\FormuleRepository;
 use App\Repository\PointDepotRepository;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\Attribute\PreReRender;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
@@ -23,6 +27,9 @@ final class CommandeForm
 {
     // Obligatoire dans un Live Component : permet au serveur de renvoyer le formulaire à jour
     use DefaultActionTrait;
+
+    /** Le panier est préparé la veille de la livraison : il faut commander au moins 2 jours avant */
+    private const string DELAI = '+2 days';
 
     // ------------------------------------------------------------------
     // Choix du client
@@ -41,10 +48,41 @@ final class CommandeForm
     #[LiveProp(writable: true)]
     public ?int $depot = null;
 
+    /** Identifiant de la tournée choisie, c'est-à-dire du jour de retrait. Une tournée dessert plusieurs dépôts. */
+    #[LiveProp(writable: true)]
+    public ?int $tournee = null;
+
+    /** Date choisie pour la première livraison, au format année-mois-jour */
+    #[LiveProp(writable: true)]
+    public ?string $livraison = null;
+
+    /** Sans LiveProp, le navigateur ne peut pas la changer. Les tests, eux, choisissent leur date. */
+    public \DateTimeImmutable $aujourdhui;
+
     public function __construct(
         private readonly FormuleRepository $formuleRepository,
         private readonly PointDepotRepository $pointDepotRepository,
+        private readonly DateLivraisonRepository $dateLivraisonRepository,
     ) {
+        $this->aujourdhui = new \DateTimeImmutable('today');
+    }
+
+    /**
+     * Appelée après chaque choix, avant de recalculer l'affichage.
+     *
+     * Changer de dépôt ou de jour change les choix suivants. Le jour et la date sont gardés s'ils sont
+     * toujours proposés. Sinon ils sont effacés, et c'est au client de choisir de nouveau.
+     */
+    #[PreReRender]
+    public function effacerChoixIndisponibles(): void
+    {
+        if ($this->getArretChoisi() === null) {
+            $this->tournee = null;
+        }
+
+        if ($this->getLivraisonChoisie() === null) {
+            $this->livraison = null;
+        }
     }
 
     // ------------------------------------------------------------------
@@ -81,6 +119,36 @@ final class CommandeForm
         return $this->pointDepotRepository->findPourLePublic();
     }
 
+    /**
+     * Les jours de retrait du dépôt choisi : un arrêt par tournée qui le dessert.
+     *
+     * @return Arret[]
+     */
+    public function getArrets(): array
+    {
+        return $this->getDepotChoisi()?->getArrets()->toArray() ?? [];
+    }
+
+    /**
+     * Les dates proposées pour la première livraison, selon le jour de retrait et la fréquence.
+     *
+     * @return DateLivraison[]
+     */
+    public function getLivraisons(): array
+    {
+        $arret = $this->getArretChoisi();
+
+        if ($arret === null) {
+            return [];
+        }
+
+        return $this->dateLivraisonRepository->findProchaines(
+            $arret->getTournee(),
+            $this->frequence,
+            $this->aujourdhui->modify(self::DELAI),
+        );
+    }
+
     // ------------------------------------------------------------------
     // Valeurs trouvées à partir des choix
     //
@@ -112,6 +180,30 @@ final class CommandeForm
         return null;
     }
 
+    /** Le jour de retrait choisi, null s'il n'est pas proposé dans ce dépôt */
+    public function getArretChoisi(): ?Arret
+    {
+        foreach ($this->getArrets() as $arret) {
+            if ($arret->getTournee()->getId() === $this->tournee) {
+                return $arret;
+            }
+        }
+
+        return null;
+    }
+
+    /** La première livraison choisie, null si cette date n'est pas proposée */
+    public function getLivraisonChoisie(): ?DateLivraison
+    {
+        foreach ($this->getLivraisons() as $livraison) {
+            if ($livraison->getDatePrevue()->format('Y-m-d') === $this->livraison) {
+                return $livraison;
+            }
+        }
+
+        return null;
+    }
+
     /** Prix par mois en euros, null tant qu'aucun panier n'est choisi */
     public function getPrixMensuel(): ?float
     {
@@ -130,9 +222,9 @@ final class CommandeForm
         return $formule->getProduit()->getPrix() * $livraisonsParMois;
     }
 
-    /** Vrai si la commande peut être validée : un panier et un point de dépôt sont choisis */
+    /** Vrai si la commande peut être validée. Une livraison n'est choisie que si le dépôt et le jour le sont. */
     public function isComplet(): bool
     {
-        return $this->getFormule() !== null && $this->getDepotChoisi() !== null;
+        return $this->getFormule() !== null && $this->getLivraisonChoisie() !== null;
     }
 }

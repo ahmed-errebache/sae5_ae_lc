@@ -36,6 +36,12 @@ class Arret
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $creneauxRecuperation = null;
 
+    /** Jour et heures de retrait, par exemple « mercredi 16h-19h » */
+    public function getCreneau(): string
+    {
+        return trim($this->tournee->getJourLivraison()->value.' '.$this->creneauxRecuperation);
+    }
+
     // Lecture (get, is) et modification (set, add, remove) des propriétés, au format de make:entity
 
     public function getId(): ?int

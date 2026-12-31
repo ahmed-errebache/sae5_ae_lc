@@ -2,7 +2,8 @@
     Formulaire de commande (src/Twig/Components/CommandeForm.php).
 
     - « computed » désigne l'objet PHP : computed.paniers appelle getPaniers(), une seule fois par affichage.
-    - panier, frequence et depot sont les choix du client. panier et depot sont des identifiants de la base.
+    - panier, frequence, depot, tournee et livraison sont les choix du client. panier, depot et tournee
+      sont des identifiants de la base.
     - data-model="panier" relie un champ à un choix : le modifier met à jour tout le formulaire.
 #}
 <div {{ attributes }}>
@@ -59,6 +60,52 @@
         {% endfor %}
     </fieldset>
 
+    <fieldset>
+        <legend>4. Jour de retrait</legend>
+
+        {% for unArret in computed.arrets %}
+            <label>
+                <input
+                    type="radio"
+                    name="tournee"
+                    value="{{ unArret.tournee.id }}"
+                    data-model="tournee"
+                    {{ tournee == unArret.tournee.id ? 'checked' }}
+                >
+                {{ unArret.creneau|capitalize }}
+            </label><br>
+        {% else %}
+            <p>Choisissez d'abord un point de dépôt.</p>
+        {% endfor %}
+    </fieldset>
+
+    <fieldset>
+        <legend>5. Première livraison</legend>
+
+        {% for uneLivraison in computed.livraisons %}
+            {% set uneDate = uneLivraison.datePrevue|date('Y-m-d') %}
+            <label>
+                <input
+                    type="radio"
+                    name="livraison"
+                    value="{{ uneDate }}"
+                    data-model="livraison"
+                    {{ livraison == uneDate ? 'checked' }}
+                >
+                {{ uneLivraison.datePrevue|date('d/m/Y') }}
+                {% if uneLivraison.dateInitiale %}
+                    <em>(au lieu du {{ uneLivraison.dateInitiale|date('d/m/Y') }}, jour férié)</em>
+                {% endif %}
+            </label><br>
+        {% else %}
+            {% if computed.arretChoisi %}
+                <p>Aucune livraison n'est prévue prochainement.</p>
+            {% else %}
+                <p>Choisissez d'abord un jour de retrait.</p>
+            {% endif %}
+        {% endfor %}
+    </fieldset>
+
     <aside>
         <h2>Récapitulatif</h2>
 
@@ -68,7 +115,14 @@
             <p>{{ computed.formule.produit.nom }}, {{ frequence.libelle|lower }}</p>
 
             {% if computed.depotChoisi %}
-                <p>Retrait : {{ computed.depotChoisi.nom }} ({{ computed.depotChoisi.creneaux }})</p>
+                <p>
+                    Retrait : {{ computed.depotChoisi.nom }}
+                    {%- if computed.arretChoisi %}, {{ computed.arretChoisi.creneau }}{% endif %}
+                </p>
+            {% endif %}
+
+            {% if computed.livraisonChoisie %}
+                <p>Première livraison : {{ computed.livraisonChoisie.datePrevue|date('d/m/Y') }}</p>
             {% endif %}
 
             <p><strong>{{ computed.prixMensuel|number_format(2, ',', ' ') }} € / mois</strong></p>
